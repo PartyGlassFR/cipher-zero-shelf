@@ -1,0 +1,86 @@
+# dodge_dodger.csz - dodge the falling blocks
+# LEFT/RIGHT: move   OK: restart   BACK: exit
+const PW = 10
+const PY = 58
+let px = 59
+let score = 0
+let best = 0
+let alive = 1
+let spd = 2
+let ax = 0
+let ay = 0
+let bx = 0
+let by = 0
+let cx = 0
+let cy = 0
+
+fn reset()
+  px = 59
+  score = 0
+  spd = 2
+  ax = rand(0, 121)
+  ay = 0
+  bx = rand(0, 121)
+  by = -25
+  cx = rand(0, 121)
+  cy = -50
+  alive = 1
+  return 0
+end
+
+fn hit(x, y)
+  return y + 6 >= PY and y <= PY + 3 and x + 6 >= px and x <= px + PW
+end
+
+reset()
+while not btn("BACK")
+  if alive
+    if btn("LEFT")
+      px = max(px - 3, 0)
+    end
+    if btn("RIGHT")
+      px = min(px + 3, 127 - PW)
+    end
+    ay = ay + spd
+    by = by + spd
+    cy = cy + spd
+    if ay > 64
+      ay = 0 - rand(0, 20)
+      ax = rand(0, 121)
+      score = score + 1
+    end
+    if by > 64
+      by = 0 - rand(0, 20)
+      bx = rand(0, 121)
+      score = score + 1
+    end
+    if cy > 64
+      cy = 0 - rand(0, 20)
+      cx = rand(0, 121)
+      score = score + 1
+    end
+    spd = 2 + score / 12
+    if hit(ax, ay) or hit(bx, by) or hit(cx, cy)
+      alive = 0
+      best = max(best, score)
+      flare()
+      beep(180, 220)
+    end
+  elif pressed("OK")
+    reset()
+    beep(1800, 20)
+  end
+  cls()
+  box(px, PY, PW, 4, 1)
+  box(ax, ay, 6, 6, 1)
+  box(bx, by, 6, 6, 1)
+  box(cx, cy, 6, 6, 1)
+  text(0, 7, "score " + str(score))
+  text(86, 7, "best " + str(best))
+  if not alive
+    box(22, 20, 84, 22, 0)
+    text(40, 30, "GAME OVER")
+    text(37, 38, "OK: again")
+  end
+  draw()
+end

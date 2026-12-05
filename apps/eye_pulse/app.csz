@@ -1,0 +1,37 @@
+# eye_pulse.csz - Nowhere King eye gleam & star pulse
+# The eye socket breathes a 4-point star; at full bloom the header skull flares.
+# BACK: exit
+const CX = 64
+const CY = 30
+const MAXR = 24
+let r = 0
+let dir = 1
+let pulses = 0
+
+fn star(cx, cy, len)
+  line(cx - len, cy, cx + len, cy)
+  line(cx, cy - len, cx, cy + len)
+  let d = len / 4
+  line(cx - d, cy - d, cx + d, cy + d)
+  line(cx - d, cy + d, cx + d, cy - d)
+  return 0
+end
+
+while not btn("BACK")
+  cls()
+  box(CX - 5, CY - 5, 11, 11, 0)
+  star(CX, CY, r)
+  text(2, 63, "pulses " + str(pulses))
+  draw()
+  r = r + dir
+  if r >= MAXR
+    dir = -1
+    flare()
+    beep(1976, 40)
+    pulses = pulses + 1
+  elif r <= 0
+    dir = 1
+    beep(988, 15)
+    wait(250)
+  end
+end

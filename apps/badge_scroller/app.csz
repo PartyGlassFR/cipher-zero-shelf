@@ -1,0 +1,50 @@
+# badge_scroller.csz - smooth scrolling handle banner
+# LEFT/RIGHT: speed   UP/DOWN: change line   BACK: exit
+const LINES = 4
+let idx = 0
+let msg = "CIPHER ZERO"
+let x = 128
+let speed = 2
+let up = 0
+let dn = 0
+
+fn pick(i)
+  if i == 0
+    return "CIPHER ZERO"
+  elif i == 1
+    return "THE NOWHERE KING"
+  elif i == 2
+    return "HELLO FROM THE RIFT"
+  end
+  return "BONES REMEMBER"
+end
+
+while not btn("BACK")
+  if pressed("RIGHT")
+    speed = min(speed + 1, 8)
+  end
+  if pressed("LEFT")
+    speed = max(speed - 1, 1)
+  end
+  up = pressed("UP")
+  dn = pressed("DOWN")
+  if up or dn
+    if up
+      idx = (idx + LINES - 1) % LINES
+    else
+      idx = (idx + 1) % LINES
+    end
+    msg = pick(idx)
+    x = 128
+    beep(1500, 10)
+  end
+  cls()
+  box(0, 20, 128, 22, 0)
+  text(x, 34, msg)
+  text(2, 63, "speed " + str(speed) + "  line " + str(idx + 1))
+  draw()
+  x = x - speed
+  if x < 0 - len(msg) * 5
+    x = 128
+  end
+end
